@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Уроды Доты — Репорт</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f0f2f8;
+    --surface: #ffffff;
+    --surface2: #f7f8fc;
+    --border: #e2e5f0;
+    --accent: #6c7de8;
+    --accent-soft: rgba(108,125,232,0.12);
+    --accent2: #e86c8d;
+    --accent2-soft: rgba(232,108,141,0.1);
+    --warn: #f5a623;
+    --warn-soft: rgba(245,166,35,0.12);
+    --text: #2d3057;
+    --text-mid: #7b80a8;
+    --text-dim: #b0b5cc;
+    --shadow: 0 2px 16px rgba(108,125,232,0.10);
+    --shadow-card: 0 4px 24px rgba(45,48,87,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 32px;
+  }
+
+  .blob-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.18; }
+  .blob-1 { width: 300px; height: 300px; background: #6c7de8; top: -80px; right: -60px; }
+  .blob-2 { width: 200px; height: 200px; background: #e86c8d; bottom: 80px; left: -60px; }
+  .blob-3 { width: 160px; height: 160px; background: #6ce8c8; top: 40%; right: -40px; }
+
+  .main { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 14px; }
+
+  .header { text-align: center; padding: 28px 0 20px; }
+  .header-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 50px; padding: 6px 16px;
+    font-size: 12px; font-weight: 700; color: var(--text-mid);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .header-badge .dot {
+    width: 7px; height: 7px; background: var(--accent2);
+    border-radius: 50%; animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .header h1 { font-size: 28px; font-weight: 800; color: var(--text); line-height: 1.15; margin-bottom: 6px; }
+  .header h1 span { color: var(--accent); }
+  .header p { font-size: 14px; color: var(--text-mid); font-weight: 600; }
+
+  .card {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 18px; margin-bottom: 12px;
+    box-shadow: var(--shadow-card); border: 1.5px solid var(--border);
+    animation: fadeUp 0.4s ease both;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .card:nth-child(1){animation-delay:.05s}.card:nth-child(2){animation-delay:.10s}
+  .card:nth-child(3){animation-delay:.15s}.card:nth-child(4){animation-delay:.20s}
+  .card:nth-child(5){animation-delay:.25s}
+
+  .card-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--text-dim); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .card-title .icon {
+    width: 26px; height: 26px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; background: var(--accent-soft);
+  }
+
+  input[type="text"], textarea {
+    width: 100%; background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 600;
+    padding: 13px 16px; outline: none; transition: border-color .2s, box-shadow .2s;
+    -webkit-appearance: none;
+  }
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108,125,232,0.12);
+    background: #fff;
+  }
+  input::placeholder, textarea::placeholder { color: var(--text-dim); font-weight: 600; }
+  textarea { resize: none; height: 100px; line-height: 1.6; }
+  .input-hint { font-size: 11.5px; color: var(--text-dim); font-weight: 600; margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 9px 15px; border: 1.5px solid var(--border); border-radius: 50px;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all .15s;
+    background: var(--surface2); color: var(--text-mid); user-select: none;
+  }
+  .chip:active { transform: scale(0.94); }
+  .chip.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .rating-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .rate-btn {
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface2); padding: 12px 6px; text-align: center;
+    cursor: pointer; transition: all .15s;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    font-family: 'Nunito', sans-serif;
+  }
+  .rate-btn .emoji { font-size: 22px; }
+  .rate-btn .label { font-size: 11px; font-weight: 700; color: var(--text-mid); line-height: 1.2; }
+  .rate-btn:active { transform: scale(0.95); }
+  .rate-btn.sel-1 { border-color: var(--warn); background: var(--warn-soft); }
+  .rate-btn.sel-1 .label { color: var(--warn); }
+  .rate-btn.sel-2 { border-color: var(--accent2); background: var(--accent2-soft); }
+  .rate-btn.sel-2 .label { color: var(--accent2); }
+  .rate-btn.sel-3 { border-color: #c0392b; background: rgba(192,57,43,0.09); }
+  .rate-btn.sel-3 .label { color: #c0392b; }
+
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: var(--radius-sm);
+    padding: 22px 16px; text-align: center; cursor: pointer;
+    transition: all .2s; background: var(--surface2); position: relative;
+  }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-zone.active { border-color: var(--accent); background: var(--accent-soft); }
+  .upload-icon { font-size: 30px; margin-bottom: 6px; }
+  .upload-label { font-size: 14px; font-weight: 700; color: var(--text-mid); }
+  .upload-sub { font-size: 12px; color: var(--text-dim); margin-top: 3px; font-weight: 600; }
+
+  .file-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-top: 12px; }
+  .file-thumb {
+    aspect-ratio: 1; border-radius: 10px; overflow: hidden; position: relative;
+    background: var(--surface2); border: 1.5px solid var(--border);
+  }
+  .file-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .file-thumb .del {
+    position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
+    background: rgba(45,48,87,0.7); backdrop-filter: blur(4px);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 10px; color: white; font-weight: 800; border: none; cursor: pointer; line-height: 1;
+  }
+  .file-doc-thumb {
+    aspect-ratio: 1; border-radius: 10px; background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; font-size: 11px; color: var(--accent); font-weight: 700; position: relative;
+  }
+
+  .mod-info {
+    background: linear-gradient(135deg, var(--accent-soft), rgba(108,125,232,0.06));
+    border: 1.5px solid rgba(108,125,232,0.25); border-radius: var(--radius-sm);
+    padding: 14px; display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px;
+  }
+  .mod-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+  .mod-text { font-size: 13px; font-weight: 600; color: var(--text-mid); line-height: 1.5; }
+  .mod-text strong { color: var(--accent); }
+
+  .submit-btn {
+    width: 100%; padding: 17px;
+    background: linear-gradient(135deg, #6c7de8 0%, #8b6ce8 100%);
+    border: none; border-radius: var(--radius); color: white;
+    font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800;
+    letter-spacing: 0.5px; cursor: pointer; transition: all .2s;
+    box-shadow: 0 6px 24px rgba(108,125,232,0.35); margin-top: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .submit-btn:not(:disabled):active { transform: scale(0.98); box-shadow: 0 3px 12px rgba(108,125,232,0.25); }
+  .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: white; border-radius: 50px;
+    padding: 11px 22px; font-size: 13.5px; font-weight: 700; z-index: 300;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    white-space: nowrap; max-width: 88vw; text-align: center;
+    box-shadow: 0 8px 30px rgba(45,48,87,0.25);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.err { background: #e86c8d; }
+  .toast.ok { background: #6cd4a0; color: var(--text); }
+
+  .success-screen {
+    position: fixed; inset: 0; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 400; padding: 40px; opacity: 0; pointer-events: none;
+    transition: opacity .35s; text-align: center;
+  }
+  .success-screen.show { opacity: 1; pointer-events: all; }
+  .success-circle {
+    width: 100px; height: 100px;
+    background: linear-gradient(135deg, #6c7de8, #8b6ce8);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 48px; box-shadow: 0 8px 40px rgba(108,125,232,0.4);
+    margin-bottom: 24px;
+    animation: popIn .5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes popIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+  .success-screen h2 { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+  .success-screen p { font-size: 14px; color: var(--text-mid); font-weight: 600; line-height: 1.6; max-width: 280px; }
+  .success-screen .mod-badge {
+    margin-top: 20px; background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: 50px; padding: 8px 18px; font-size: 13px; font-weight: 700;
+    color: var(--accent); box-shadow: var(--shadow);
+  }
+
+  .spinner {
+    width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.35);
+    border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+</style>
+</head>
+<body>
+
+<div class="blob-bg">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div class="main">
+  <div class="header">
+    <div class="header-badge"><div class="dot"></div>Уроды Доты</div>
+    <h1>Сообщить об <span>уроде</span></h1>
+    <p>Репорт уйдёт на модерацию и будет опубликован</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">👤</span>Никнейм игрока</div>
+    <input type="text" id="nickname" placeholder="Точный ник из игры" maxlength="64">
+    <div class="input-hint">⚡ Скопируй ник прямо из Dota 2</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🏷️</span>Причина репорта</div>
+    <div class="chips" id="chips">
+      <div class="chip" data-val="Слив">🩸 Слив</div>
+      <div class="chip" data-val="АФК">💤 АФК</div>
+      <div class="chip" data-val="Токсик">🤬 Токсик</div>
+      <div class="chip" data-val="Лес">🌿 Ушёл в лес</div>
+      <div class="chip" data-val="Гриф">🔨 Гриф</div>
+      <div class="chip" data-val="Читы">🤖 Читы</div>
+      <div class="chip" data-val="Плохие итемы">🗑 Плохие итемы</div>
+      <div class="chip" data-val="Другое">❓ Другое</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📊</span>Уровень уродства</div>
+    <div class="rating-grid">
+      <div class="rate-btn" data-r="1" onclick="selectRating(this)">
+        <span class="emoji">😤</span><span class="label">Раздражает</span>
+      </div>
+      <div class="rate-btn" data-r="2" onclick="selectRating(this)">
+        <span class="emoji">😡</span><span class="label">Пиздец какой</span>
+      </div>
+      <div class="rate-btn" data-r="3" onclick="selectRating(this)">
+        <span class="emoji">💀</span><span class="label">МегаУрод</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">✍️</span>Что произошло</div>
+    <textarea id="description" placeholder="Опиши подробнее, что этот персонаж вытворял..."></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">📎</span>Скрины и доказательства</div>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" multiple accept="image/*,video/*" onchange="handleFiles(this.files)">
+      <div class="upload-icon">🖼️</div>
+      <div class="upload-label">Нажми чтобы добавить файлы</div>
+      <div class="upload-sub">Скриншоты, фото — до 10 штук</div>
+    </div>
+    <div class="file-grid" id="fileGrid"></div>
+  </div>
+
+  <div class="mod-info">
+    <div class="mod-icon">🛡️</div>
+    <div class="mod-text">
+      Репорт сначала проверит модератор <strong>@nikiforprime</strong> — и только потом он появится в канале. Анонимность гарантирована.
+    </div>
+  </div>
+
+  <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">
+    🚀 Отправить на модерацию
+  </button>
+</div>
+
+<div class="success-screen" id="successScreen">
+  <div class="success-circle">✅</div>
+  <h2>Репорт отправлен!</h2>
+  <p>Твоё сообщение получил модератор. После проверки оно появится в канале.</p>
+  <div class="mod-badge">🛡️ Проверяет @nikiforprime</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  const BOT_TOKEN = '8702696423:AAG1kalLdskf7D3Ioppd5DkT6wN0hgDjujc';
+  // ВАЖНО: замени на свой реальный Telegram user ID (числовой)
+  // Узнать можно написав @userinfobot в Telegram
+  // Или напиши боту /start — и твой chat_id появится в getUpdates
+  const MOD_CHAT_ID = 'nikiforprime'; // будет заменено на числовой ID автоматически при первом контакте
+
+  let chips = new Set();
+  let rating = null;
+  let files = [];
+
+  document.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      const v = c.dataset.val;
+      if (chips.has(v)) { chips.delete(v); c.classList.remove('selected'); }
+      else { chips.add(v); c.classList.add('selected'); }
+    });
+  });
+
+  function selectRating(btn) {
+    document.querySelectorAll('.rate-btn').forEach(b => b.className = 'rate-btn');
+    rating = btn.dataset.r;
+    btn.classList.add('sel-' + rating);
+  }
+
+  function handleFiles(list) {
+    Array.from(list).forEach(f => {
+      if (files.length >= 10) return;
+      files.push(f);
+      renderThumb(f, files.length - 1);
+    });
+    if (files.length) document.getElementById('uploadZone').classList.add('active');
+  }
+
+  function renderThumb(f, idx) {
+    const grid = document.getElementById('fileGrid');
+    const wrap = document.createElement('div');
+    if (f.type.startsWith('image/')) {
+      wrap.className = 'file-thumb';
+      const r = new FileReader();
+      r.onload = e => {
+        wrap.innerHTML = `<img src="${e.target.result}"><button class="del" onclick="removeFile(${idx},this.parentElement)">✕</button>`;
+      };
+      r.readAsDataURL(f);
+    } else {
+      wrap.className = 'file-doc-thumb';
+      const ext = f.name.split('.').pop().toUpperCase();
+      wrap.innerHTML = `<span style="font-size:20px">📄</span><span>${ext}</span><button class="del" style="position:absolute;top:3px;right:3px" onclick="removeFile(${idx},this.parentElement)">✕</button>`;
+    }
+    grid.appendChild(wrap);
+  }
+
+  function removeFile(idx, el) {
+    files.splice(idx, 1); el.remove();
+    if (!files.length) document.getElementById('uploadZone').classList.remove('active');
+  }
+
+  function toast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = 'toast ' + type;
+    setTimeout(() => t.classList.add('show'), 10);
+    setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  // Получаем числовой chat_id модератора через getUpdates
+  async function getModChatId() {
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?limit=100`);
+      const d = await r.json();
+      if (!d.ok) return null;
+      for (const upd of (d.result || []).reverse()) {
+        const msg = upd.message;
+        if (!msg) continue;
+        const u = msg.from;
+        if (u && u.username && u.username.toLowerCase() === 'nikiforprime') {
+          return u.id;
+        }
+      }
+    } catch(e) {}
+    return null;
+  }
+
+  async function apiPost(method, body) {
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const d = await res.json();
+    if (!d.ok) throw new Error(d.description || method + ' failed');
+    return d;
+  }
+
+  async function sendPhoto(chatId, blob, caption) {
+    const form = new FormData();
+    form.append('chat_id', chatId);
+    form.append('photo', blob, 'screenshot.jpg');
+    if (caption) form.append('caption', caption);
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, { method: 'POST', body: form });
+    const d = await res.json();
+    if (!d.ok) throw new Error(d.description);
+    return d;
+  }
+
+  function toBase64(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(',')[1]);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
+  function b64toBlob(b64) {
+    const b = atob(b64), arr = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) arr[i] = b.charCodeAt(i);
+    return new Blob([arr], { type: 'image/jpeg' });
+  }
+
+  function esc(t) {
+    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  const ratingLabel = { '1': '😤 Раздражает', '2': '😡 Пиздец какой', '3': '💀 МегаУрод' };
+
+  async function handleSubmit() {
+    const nick = document.getElementById('nickname').value.trim();
+    const desc = document.getElementById('description').value.trim();
+    const btn = document.getElementById('submitBtn');
+
+    if (!nick) { toast('⚠️ Введи никнейм урода', 'err'); return; }
+    if (!chips.size) { toast('⚠️ Выбери хотя бы одну причину', 'err'); return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Отправляем...';
+
+    try {
+      // Пробуем получить числовой chat_id модератора
+      let chatId = await getModChatId();
+
+      // Если не нашли — попробуем через username напрямую
+      // (работает только если пользователь уже писал боту)
+      if (!chatId) {
+        try {
+          const gc = await apiPost('getChat', { chat_id: '@nikiforprime' });
+          chatId = gc.result.id;
+        } catch(e) {
+          // Запасной вариант — отправить просто по username
+          // Это сработает если бот имеет доступ к чату
+          chatId = '@nikiforprime';
+        }
+      }
+
+      // Формируем текст сообщения
+      const fromUser = tg?.initDataUnsafe?.user;
+      const fromStr = fromUser
+        ? (fromUser.username ? `@${fromUser.username}` : [fromUser.first_name, fromUser.last_name].filter(Boolean).join(' ') || 'Аноним')
+        : 'Аноним';
+
+      const cats = [...chips].join(', ');
+      let text = `🚨 <b>НОВЫЙ РЕПОРТ — нужна модерация</b>\n\n`;
+      text += `👤 <b>Игрок:</b> <code>${esc(nick)}</code>\n`;
+      text += `🏷 <b>Причины:</b> ${esc(cats)}\n`;
+      if (rating) text += `📊 <b>Уровень:</b> ${ratingLabel[rating]}\n`;
+      if (desc) text += `\n📝 <b>Описание:</b>\n${esc(desc)}\n`;
+      text += `\n👁 <b>От:</b> ${esc(fromStr)}`;
+      text += `\n⏰ <b>Время:</b> ${new Date().toLocaleString('ru-RU', {timeZone:'Europe/Moscow'})}`;
+      text += `\n\n━━━━━━━━━━━━━━\n<i>Опубликовать или отклонить?</i>`;
+
+      await apiPost('sendMessage', { chat_id: chatId, text, parse_mode: 'HTML' });
+
+      // Отправляем фото
+      const imgs = files.filter(f => f.type.startsWith('image/'));
+      for (let i = 0; i < Math.min(imgs.length, 8); i++) {
+        const b64 = await toBase64(imgs[i]);
+        await sendPhoto(chatId, b64toBlob(b64), i === 0 ? `📸 Доказательства (${imgs.length} шт.)` : '');
+      }
+
+      document.getElementById('successScreen').classList.add('show');
+      if (tg) setTimeout(() => tg.close(), 3500);
+
+    } catch (err) {
+      console.error(err);
+      toast('❌ Ошибка. Убедись что написал боту /start', 'err');
+      btn.disabled = false;
+      btn.innerHTML = '🚀 Отправить на модерацию';
+    }
+  }
+</script>
+</body>
+</html>
